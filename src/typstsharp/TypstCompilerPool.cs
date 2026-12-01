@@ -50,8 +50,8 @@ public sealed class TypstCompilerPool : IDisposable
     /// <exception cref="ArgumentOutOfRangeException">Thrown if <paramref name="maxConcurrency"/> is negative.</exception>
     public TypstCompilerPool(Func<TypstCompiler> compilerFactory, int maxConcurrency = 0)
     {
-        ArgumentNullException.ThrowIfNull(compilerFactory);
-        ArgumentOutOfRangeException.ThrowIfNegative(maxConcurrency);
+        Guard.NotNull(compilerFactory, nameof(compilerFactory));
+        Guard.NotNegative(maxConcurrency, nameof(maxConcurrency));
 
         _maxConcurrency = maxConcurrency == 0 ? Math.Max(1, Environment.ProcessorCount) : maxConcurrency;
         _factory = compilerFactory;
@@ -82,7 +82,7 @@ public sealed class TypstCompilerPool : IDisposable
         bool includeSystemPackages = true,
         int maxConcurrency = 0)
     {
-        ArgumentException.ThrowIfNullOrEmpty(path);
+        Guard.NotNullOrEmpty(path, nameof(path));
         return new TypstCompilerPool(
             () => TypstCompiler.FromFile(path, fonts, sysInputs, root, packagePath, includeSystemPackages),
             maxConcurrency);
@@ -107,7 +107,7 @@ public sealed class TypstCompilerPool : IDisposable
         bool includeSystemPackages = true,
         int maxConcurrency = 0)
     {
-        ArgumentNullException.ThrowIfNull(source);
+        Guard.NotNull(source, nameof(source));
         return new TypstCompilerPool(
             () => TypstCompiler.FromSource(source, fonts, sysInputs, root, packagePath, includeSystemPackages),
             maxConcurrency);
@@ -174,7 +174,7 @@ public sealed class TypstCompilerPool : IDisposable
         IEnumerable<string>? pdfStandards = null,
         float mergedGap = 0f)
     {
-        ArgumentNullException.ThrowIfNull(sysInputsJson);
+        Guard.NotNull(sysInputsJson, nameof(sysInputsJson));
         return Execute(compiler =>
         {
             compiler.SetSysInputsJson(sysInputsJson);
@@ -194,7 +194,7 @@ public sealed class TypstCompilerPool : IDisposable
         float mergedGap = 0f,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(sysInputsJson);
+        Guard.NotNull(sysInputsJson, nameof(sysInputsJson));
         return ExecuteAsync(compiler =>
         {
             compiler.SetSysInputsJson(sysInputsJson);
@@ -214,8 +214,8 @@ public sealed class TypstCompilerPool : IDisposable
         IEnumerable<string>? pdfStandards = null,
         float mergedGap = 0f)
     {
-        ArgumentNullException.ThrowIfNull(sysInputs);
-        ArgumentNullException.ThrowIfNull(jsonTypeInfo);
+        Guard.NotNull(sysInputs, nameof(sysInputs));
+        Guard.NotNull(jsonTypeInfo, nameof(jsonTypeInfo));
         return Execute(compiler =>
         {
             compiler.SetSysInputs(sysInputs, jsonTypeInfo);
@@ -237,8 +237,8 @@ public sealed class TypstCompilerPool : IDisposable
         float mergedGap = 0f,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(sysInputs);
-        ArgumentNullException.ThrowIfNull(jsonTypeInfo);
+        Guard.NotNull(sysInputs, nameof(sysInputs));
+        Guard.NotNull(jsonTypeInfo, nameof(jsonTypeInfo));
         return ExecuteAsync(compiler =>
         {
             compiler.SetSysInputs(sysInputs, jsonTypeInfo);
@@ -258,7 +258,7 @@ public sealed class TypstCompilerPool : IDisposable
         IEnumerable<string>? pdfStandards = null,
         float mergedGap = 0f)
     {
-        ArgumentNullException.ThrowIfNull(source);
+        Guard.NotNull(source, nameof(source));
         return Execute(compiler =>
         {
             compiler.SetSource(source);
@@ -283,7 +283,7 @@ public sealed class TypstCompilerPool : IDisposable
         float mergedGap = 0f,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(source);
+        Guard.NotNull(source, nameof(source));
         return ExecuteAsync(compiler =>
         {
             compiler.SetSource(source);
@@ -316,7 +316,7 @@ public sealed class TypstCompilerPool : IDisposable
         IDictionary<string, string>? sysInputs = null,
         IEnumerable<string>? pdfStandards = null)
     {
-        ArgumentNullException.ThrowIfNull(destination);
+        Guard.NotNull(destination, nameof(destination));
         using var document = CompileToDocument(sysInputs, format: "pdf", pdfStandards: pdfStandards);
         document.CopyOutputTo(destination);
         return document.Warnings;
@@ -333,7 +333,7 @@ public sealed class TypstCompilerPool : IDisposable
         IEnumerable<string>? pdfStandards = null,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(destination);
+        Guard.NotNull(destination, nameof(destination));
         using var document = await CompileToDocumentAsync(sysInputs, format: "pdf", pdfStandards: pdfStandards, cancellationToken: cancellationToken).ConfigureAwait(false);
         await document.CopyOutputToAsync(destination, cancellationToken: cancellationToken).ConfigureAwait(false);
         return document.Warnings;
@@ -389,7 +389,7 @@ public sealed class TypstCompilerPool : IDisposable
     /// </summary>
     public TResult Execute<TResult>(Func<TypstCompiler, TResult> action)
     {
-        ArgumentNullException.ThrowIfNull(action);
+        Guard.NotNull(action, nameof(action));
         EnsureNotDisposed();
 
         _semaphore.Wait();
@@ -414,7 +414,7 @@ public sealed class TypstCompilerPool : IDisposable
         Func<TypstCompiler, TResult> action,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(action);
+        Guard.NotNull(action, nameof(action));
         EnsureNotDisposed();
 
         await _semaphore.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -471,7 +471,7 @@ public sealed class TypstCompilerPool : IDisposable
 
     private void EnsureNotDisposed()
     {
-        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+        Guard.NotDisposed(Volatile.Read(ref _disposed) != 0, this);
     }
 
     /// <summary>

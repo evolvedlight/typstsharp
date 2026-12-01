@@ -15,7 +15,9 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(UsePackagedLibrary)' != 'true'">
-    <ProjectReference Include="..\typstsharp\typstsharp.csproj" />
+    <ProjectReference Include="..\typstsharp\typstsharp.csproj">
+      <SetTargetFramework Condition="'$(TestNetStandardLibrary)' == 'true'">TargetFramework=netstandard2.1</SetTargetFramework>
+    </ProjectReference>
   </ItemGroup>
 
   <ItemGroup Condition="'$(UsePackagedLibrary)' == 'true'">

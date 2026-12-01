@@ -320,7 +320,7 @@ public class TypstCompiler : IDisposable
         get => checked((int)CsBindgen.NativeMethods.get_max_cache_age());
         set
         {
-            ArgumentOutOfRangeException.ThrowIfNegative(value);
+            Guard.NotNegative(value, nameof(value));
             CsBindgen.NativeMethods.set_max_cache_age((nuint)value);
         }
     }
@@ -364,7 +364,7 @@ public class TypstCompiler : IDisposable
     /// <exception cref="InvalidOperationException">Thrown if the native eviction failed.</exception>
     public static void EvictCache(int maxAge)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(maxAge);
+        Guard.NotNegative(maxAge, nameof(maxAge));
         if (!CsBindgen.NativeMethods.evict_cache_with_max_age((nuint)maxAge))
         {
             throw new InvalidOperationException("Typst failed to evict its compilation cache.");
@@ -597,7 +597,7 @@ public class TypstCompiler : IDisposable
     /// <returns>The warnings reported by the Typst compiler.</returns>
     public IReadOnlyList<string> CompilePdf(string outputFile, IEnumerable<string>? pdfStandards = null)
     {
-        ArgumentException.ThrowIfNullOrEmpty(outputFile);
+        Guard.NotNullOrEmpty(outputFile, nameof(outputFile));
 
         using var document = CompileToDocument("pdf", pdfStandards: pdfStandards);
         document.WriteOutputToFile(outputFile);
@@ -614,7 +614,7 @@ public class TypstCompiler : IDisposable
     /// <returns>The warnings reported by the Typst compiler.</returns>
     public async Task<IReadOnlyList<string>> CompilePdfAsync(string outputFile, IEnumerable<string>? pdfStandards = null, CancellationToken cancellationToken = default)
     {
-        ArgumentException.ThrowIfNullOrEmpty(outputFile);
+        Guard.NotNullOrEmpty(outputFile, nameof(outputFile));
 
         using var document = CompileToDocument("pdf", pdfStandards: pdfStandards);
         await document.WriteOutputToFileAsync(outputFile, cancellationToken: cancellationToken).ConfigureAwait(false);
@@ -630,7 +630,7 @@ public class TypstCompiler : IDisposable
     /// <returns>The warnings reported by the Typst compiler.</returns>
     public IReadOnlyList<string> CompilePdf(Stream destination, IEnumerable<string>? pdfStandards = null)
     {
-        ArgumentNullException.ThrowIfNull(destination);
+        Guard.NotNull(destination, nameof(destination));
 
         using var document = CompileToDocument("pdf", pdfStandards: pdfStandards);
         document.CopyOutputTo(destination);
@@ -647,7 +647,7 @@ public class TypstCompiler : IDisposable
     /// <returns>The warnings reported by the Typst compiler.</returns>
     public async Task<IReadOnlyList<string>> CompilePdfAsync(Stream destination, IEnumerable<string>? pdfStandards = null, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(destination);
+        Guard.NotNull(destination, nameof(destination));
 
         using var document = CompileToDocument("pdf", pdfStandards: pdfStandards);
         await document.CopyOutputToAsync(destination, cancellationToken: cancellationToken).ConfigureAwait(false);
@@ -733,7 +733,7 @@ public class TypstCompiler : IDisposable
     /// <param name="mergedGap">The distance between neighbouring pages in a merged SVG, in points.</param>
     public void Compile(string outputFile, string format, float ppi = 144.0f, IEnumerable<string>? pdfStandards = null, float mergedGap = 0f)
     {
-        ArgumentException.ThrowIfNullOrEmpty(outputFile);
+        Guard.NotNullOrEmpty(outputFile, nameof(outputFile));
 
         using var document = CompileToDocument(format, ppi, pdfStandards, mergedGap);
         if (document.OutputCount == 1)
@@ -764,7 +764,7 @@ public class TypstCompiler : IDisposable
     /// <exception cref="InvalidOperationException">Thrown if the compiler is already in use on another thread or if updating the source fails.</exception>
     public unsafe void SetSource(string source)
     {
-        ArgumentNullException.ThrowIfNull(source);
+        Guard.NotNull(source, nameof(source));
         EnterExclusiveUse();
         try
         {
@@ -807,7 +807,7 @@ public class TypstCompiler : IDisposable
     /// <exception cref="Exception">Thrown if the inputs fail to be set in the native compiler.</exception>
     public void SetSysInputs(IDictionary<string, string> inputs)
     {
-        ArgumentNullException.ThrowIfNull(inputs);
+        Guard.NotNull(inputs, nameof(inputs));
         var sysInputsJson = JsonSerializer.Serialize<IDictionary<string, string>>(inputs, sourceGenOptions);
         SetSysInputsJson(sysInputsJson);
     }
@@ -823,8 +823,8 @@ public class TypstCompiler : IDisposable
     /// <param name="jsonTypeInfo">The source-generated <see cref="JsonTypeInfo{T}"/> metadata.</param>
     public void SetSysInputs<T>(T inputs, JsonTypeInfo<T> jsonTypeInfo)
     {
-        ArgumentNullException.ThrowIfNull(inputs);
-        ArgumentNullException.ThrowIfNull(jsonTypeInfo);
+        Guard.NotNull(inputs, nameof(inputs));
+        Guard.NotNull(jsonTypeInfo, nameof(jsonTypeInfo));
         var sysInputsJson = JsonSerializer.Serialize(inputs, jsonTypeInfo);
         SetSysInputsJson(sysInputsJson);
     }
@@ -839,7 +839,7 @@ public class TypstCompiler : IDisposable
     /// <exception cref="InvalidOperationException">Thrown if <paramref name="json"/> is not a valid JSON object or the compiler is in use on another thread.</exception>
     public unsafe void SetSysInputsJson(string json)
     {
-        ArgumentNullException.ThrowIfNull(json);
+        Guard.NotNull(json, nameof(json));
         EnterExclusiveUse();
         try
         {
@@ -916,7 +916,7 @@ public class TypstCompiler : IDisposable
 
     private void EnterExclusiveUse()
     {
-        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+        Guard.NotDisposed(Volatile.Read(ref _disposed) != 0, this);
 
         if (Interlocked.CompareExchange(ref _inUse, 1, 0) != 0)
         {

@@ -1,5 +1,7 @@
 using System.Buffers;
+#if !NETSTANDARD2_1
 using Microsoft.Win32.SafeHandles;
+#endif
 
 namespace typstsharp;
 
@@ -144,7 +146,7 @@ public sealed class TypstDocument : IDisposable
     /// <param name="output">The zero-based buffer index; defaults to the only buffer of a PDF.</param>
     public unsafe void CopyOutputTo(Stream destination, int output = 0)
     {
-        ArgumentNullException.ThrowIfNull(destination);
+        Guard.NotNull(destination, nameof(destination));
         destination.Write(GetOutputSpan(output));
         KeepAlive();
     }
@@ -162,7 +164,7 @@ public sealed class TypstDocument : IDisposable
     /// </remarks>
     public async ValueTask CopyOutputToAsync(Stream destination, int output = 0, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(destination);
+        Guard.NotNull(destination, nameof(destination));
         using var manager = CreateBufferManager(output);
         await destination.WriteAsync(manager.Memory, cancellationToken).ConfigureAwait(false);
         KeepAlive();
@@ -178,10 +180,17 @@ public sealed class TypstDocument : IDisposable
     public unsafe void WriteOutputToFile(string path, int output = 0)
     {
         var content = GetOutputSpan(output);
+#if NETSTANDARD2_1
+        using (var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read))
+        {
+            stream.Write(content);
+        }
+#else
         using (var handle = OpenFile(path, content.Length, FileOptions.None))
         {
             RandomAccess.Write(handle, content, fileOffset: 0);
         }
+#endif
 
         KeepAlive();
     }
@@ -196,8 +205,15 @@ public sealed class TypstDocument : IDisposable
     public async Task WriteOutputToFileAsync(string path, int output = 0, CancellationToken cancellationToken = default)
     {
         using var manager = CreateBufferManager(output);
+#if NETSTANDARD2_1
+        using (var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read, 4096, FileOptions.Asynchronous))
+        {
+            await stream.WriteAsync(manager.Memory, cancellationToken).ConfigureAwait(false);
+        }
+#else
         using var handle = OpenFile(path, manager.Memory.Length, FileOptions.Asynchronous);
         await RandomAccess.WriteAsync(handle, manager.Memory, fileOffset: 0, cancellationToken).ConfigureAwait(false);
+#endif
         KeepAlive();
     }
 
@@ -232,6 +248,7 @@ public sealed class TypstDocument : IDisposable
         return bytes;
     }
 
+#if !NETSTANDARD2_1
     private static SafeFileHandle OpenFile(string path, long length, FileOptions options) =>
         File.OpenHandle(
             path,
@@ -241,6 +258,7 @@ public sealed class TypstDocument : IDisposable
             FileShare.Read,
             options,
             preallocationSize: length);
+#endif
 
     /// <summary>
     /// Wraps an output buffer in a <see cref="MemoryManager{T}"/> so that the asynchronous overloads,
@@ -255,7 +273,7 @@ public sealed class TypstDocument : IDisposable
 
     private unsafe CsBindgen.Buffer GetBuffer(int output)
     {
-        ObjectDisposedException.ThrowIf(IsDisposed, this);
+        Guard.NotDisposed(IsDisposed, this);
 
         if ((uint)output >= (uint)_outputCount)
         {
@@ -353,7 +371,7 @@ public sealed class TypstDocument : IDisposable
         /// </remarks>
         public override unsafe int Read(Span<byte> buffer)
         {
-            ObjectDisposedException.ThrowIf(_owner.IsDisposed, _owner);
+            Guard.NotDisposed(_owner.IsDisposed, _owner);
 
             long position = Position;
 
@@ -376,6 +394,30 @@ public sealed class TypstDocument : IDisposable
 
         // The array-shaped and asynchronous read paths funnel into Read(Span) above. ReadByte is the
         // exception, and deliberately so: the base already serves it straight from the pointer.
+#if NETSTANDARD2_1
+        private static void ValidateBufferArguments(byte[] buffer, int offset, int count)
+        {
+            Guard.NotNull(buffer, nameof(buffer));
+            Guard.NotNegative(offset, nameof(offset));
+            Guard.NotNegative(count, nameof(count));
+            if (buffer.Length - offset < count)
+                throw new ArgumentException("Offset and count exceed the buffer length.");
+        }
+
+        private static void ValidateCopyToArguments(Stream destination, int bufferSize)
+        {
+            Guard.NotNull(destination, nameof(destination));
+            if (bufferSize <= 0)
+                throw new ArgumentOutOfRangeException(nameof(bufferSize));
+            if (!destination.CanWrite)
+            {
+                if (!destination.CanRead)
+                    throw new ObjectDisposedException(nameof(destination));
+                throw new NotSupportedException("The destination stream does not support writing.");
+            }
+        }
+#endif
+
         public override int Read(byte[] buffer, int offset, int count)
         {
             ValidateBufferArguments(buffer, offset, count);
@@ -384,7 +426,7 @@ public sealed class TypstDocument : IDisposable
 
         public override int ReadByte()
         {
-            ObjectDisposedException.ThrowIf(_owner.IsDisposed, _owner);
+            Guard.NotDisposed(_owner.IsDisposed, _owner);
             int value = base.ReadByte();
             GC.KeepAlive(_owner);
             return value;
@@ -403,7 +445,7 @@ public sealed class TypstDocument : IDisposable
         public override unsafe void CopyTo(Stream destination, int bufferSize)
         {
             ValidateCopyToArguments(destination, bufferSize);
-            ObjectDisposedException.ThrowIf(_owner.IsDisposed, _owner);
+            Guard.NotDisposed(_owner.IsDisposed, _owner);
 
             long position = Position;
             long remaining = Length - position;
@@ -424,7 +466,7 @@ public sealed class TypstDocument : IDisposable
         public override async Task CopyToAsync(Stream destination, int bufferSize, CancellationToken cancellationToken)
         {
             ValidateCopyToArguments(destination, bufferSize);
-            ObjectDisposedException.ThrowIf(_owner.IsDisposed, _owner);
+            Guard.NotDisposed(_owner.IsDisposed, _owner);
 
             long position = Position;
             long remaining = Length - position;
