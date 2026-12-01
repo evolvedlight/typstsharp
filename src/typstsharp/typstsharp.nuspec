@@ -10,6 +10,15 @@
     <tags>$tags$</tags>
     <repository type="git" url="$repositoryUrl$" />
     <dependencies>
+      <group targetFramework="net8.0">
+        <dependency id="typstsharp.runtime.win-x64" version="[$version$]" exclude="Build,Analyzers" />
+        <dependency id="typstsharp.runtime.win-arm64" version="[$version$]" exclude="Build,Analyzers" />
+        <dependency id="typstsharp.runtime.linux-x64" version="[$version$]" exclude="Build,Analyzers" />
+        <dependency id="typstsharp.runtime.linux-arm64" version="[$version$]" exclude="Build,Analyzers" />
+        <dependency id="typstsharp.runtime.linux-musl-x64" version="[$version$]" exclude="Build,Analyzers" />
+        <dependency id="typstsharp.runtime.linux-musl-arm64" version="[$version$]" exclude="Build,Analyzers" />
+        <dependency id="typstsharp.runtime.osx-arm64" version="[$version$]" exclude="Build,Analyzers" />
+      </group>
       <group targetFramework="net10.0">
         <dependency id="typstsharp.runtime.win-x64" version="[$version$]" exclude="Build,Analyzers" />
         <dependency id="typstsharp.runtime.win-arm64" version="[$version$]" exclude="Build,Analyzers" />
@@ -32,6 +41,7 @@
   </metadata>
   <files>
     <file src="../../README.md" target="" />
+    <file src="bin/$configuration$/net8.0/typstsharp.dll" target="lib/net8.0/" />
     <file src="bin/$configuration$/net10.0/typstsharp.dll" target="lib/net10.0/" />
     <file src="bin/$configuration$/net11.0/typstsharp.dll" target="lib/net11.0/" />
   </files>
