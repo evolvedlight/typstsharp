@@ -3,7 +3,11 @@
     <Version>0.0.1-typst0.15.0</Version>
     <Authors>evolvedlight</Authors>
     <PackageTags>typst;typesetting;pdf;rust</PackageTags>
+    <PackageProjectUrl>https://github.com/evolvedlight/typstsharp</PackageProjectUrl>
     <RepositoryUrl>https://github.com/evolvedlight/typstsharp</RepositoryUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
 </Project>

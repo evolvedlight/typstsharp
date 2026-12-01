@@ -2,7 +2,7 @@
 
 A .NET 11.0 wrapper around the Typst 0.15 rendering stack. The managed layer in `src/typstsharp` calls into the Rust `typst_core` crate via P/Invoke and exposes convenient helpers for C# consumers plus a simple CLI.
 
-For the latest changes, see our [Release Notes](RELEASENOTES.md).
+Install from [NuGet](https://www.nuget.org/packages/typstsharp). For the latest changes, see our [Release Notes](https://github.com/evolvedlight/typstsharp/blob/develop/RELEASENOTES.md) or [GitHub Releases](https://github.com/evolvedlight/typstsharp/releases).
 
 ## Using
 
@@ -295,7 +295,7 @@ smaller ones and clear the cache between them.
 
 ## Supported Platforms & NuGet Packages
 
-`typstsharp` ships as a small managed package that depends on per-architecture native runtime packages (similar to `SkiaSharp`):
+[`typstsharp`](https://www.nuget.org/packages/typstsharp) ships as a small managed package that depends on per-architecture native runtime packages.
 
 - `typstsharp.runtime.win-x64`
 - `typstsharp.runtime.win-arm64`
