@@ -291,7 +291,7 @@ On Alpine / musl (`linux-musl-*`), musl's allocator reuses freed memory for late
 
 ## Supported Platforms & NuGet Packages
 
-[`typstsharp`](https://www.nuget.org/packages/typstsharp) ships as a small managed package that depends on per-architecture native runtime packages (similar to `SkiaSharp`):
+[`typstsharp`](https://www.nuget.org/packages/typstsharp) ships as a small managed package that depends on per-architecture native runtime packages.
 
 - `typstsharp.runtime.win-x64`
 - `typstsharp.runtime.win-arm64`
