@@ -25,6 +25,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 mod compiler;
 mod download;
+mod memory;
 mod world;
 
 use ecow::EcoString;
@@ -598,21 +599,36 @@ pub extern "C" fn get_max_cache_age() -> usize {
 /// recompute them, but their output is unaffected. The cache holds no references to any
 /// [`CompileResult`], so results the caller is still holding stay valid.
 ///
+/// On Linux with glibc, the memory freed is then also returned to the operating system with
+/// `malloc_trim`. glibc would otherwise keep it, and the process would stay as large as the
+/// compilation that filled the cache. The trim covers the heaps of the whole process, not only of
+/// this library. Neither lowers the peak of a single compilation.
+///
 /// Returns `false` if the eviction panicked. The panic is caught rather than unwinding across the
 /// ABI boundary.
 #[unsafe(no_mangle)]
 pub extern "C" fn evict_cache() -> bool {
-    std::panic::catch_unwind(|| comemo::evict(0)).is_ok()
+    evict(0)
 }
 
 /// Trims the process-global incremental compilation cache to entries used within the last
 /// `max_age` compilations.
 ///
-/// Pass `0` to clear the cache completely (equivalent to [`evict_cache`]). Returns `false` if the
-/// eviction panicked.
+/// Pass `0` to clear the cache completely (equivalent to [`evict_cache`]), which on Linux with
+/// glibc also returns the freed memory to the operating system. Any other value only evicts and
+/// leaves what it frees with the allocator, so that trimming the cache regularly does not also
+/// trim the process's heaps every time. Returns `false` if the eviction panicked.
 #[unsafe(no_mangle)]
 pub extern "C" fn evict_cache_with_max_age(max_age: usize) -> bool {
-    std::panic::catch_unwind(|| comemo::evict(max_age)).is_ok()
+    evict(max_age)
+}
+
+fn evict(max_age: usize) -> bool {
+    let evicted = std::panic::catch_unwind(|| comemo::evict(max_age)).is_ok();
+    if max_age == 0 {
+        memory::release_free_memory();
+    }
+    evicted
 }
 
 #[cfg(test)]

@@ -287,7 +287,11 @@ typstsharp: the next compilation of each template starts cold. Call it after lar
 than after every compilation. It is safe to call while other threads compile. They lose cached
 results and compute them again, and documents already compiled stay valid.
 
-On Alpine / musl (`linux-musl-*`), musl's allocator reuses freed memory for later compilations but rarely hands it back to the operating system, so the resident size stops growing rather than shrinking. Clearing the cache does not lower the peak of a single compilation either: to bound that, split a large document into several smaller ones and clear the cache between them.
+On Linux with glibc (`linux-x64`, `linux-arm64`), `EvictCache()` also returns the freed memory to
+the operating system with `malloc_trim(0)`, which trims the native heap of the whole process, not
+only typstsharp's. `EvictCache(maxAge)` with a `maxAge` above `0` does not. Clearing the cache does
+not lower the peak of a single compilation: to bound that, split a large document into several
+smaller ones and clear the cache between them.
 
 ## Supported Platforms & NuGet Packages
 

@@ -2914,6 +2914,7 @@ dependencies = [
  "comemo",
  "csbindgen",
  "ecow",
+ "libc",
  "serde_json",
  "typst",
  "typst-kit",
