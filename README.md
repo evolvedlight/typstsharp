@@ -1,6 +1,6 @@
 # typstsharp
 
-A .NET 11.0 wrapper around the Typst 0.15 rendering stack. The managed layer in `src/typstsharp` calls into the Rust `typst_core` crate via P/Invoke and exposes convenient helpers for C# consumers plus a simple CLI.
+A .NET wrapper around the Typst 0.15 rendering stack that supports .NET 8, .NET 10, and .NET 11. The managed layer in `src/typstsharp` calls into the Rust `typst_core` crate via P/Invoke and exposes convenient helpers for C# consumers plus a simple CLI.
 
 For the latest changes, see our [Release Notes](RELEASENOTES.md).
 
@@ -305,7 +305,7 @@ You only need to install the main `typstsharp` package. Portable builds (`dotnet
 
 ## Prerequisites
 
-- [.NET SDK 11.0](https://dotnet.microsoft.com/) – required to build the managed projects.
+- [.NET SDK 11.0](https://dotnet.microsoft.com/) – required to build the managed projects. Install the .NET 8 and .NET 10 runtimes as well to run the tests on all target frameworks.
 - [Rust toolchain](https://www.rust-lang.org/tools/install) (with `cargo`) – **only required if you are building the project from source.** The NuGet packages include pre-compiled native binaries.
 
 ## Building
@@ -334,8 +334,10 @@ dotnet pack src/typstsharp.runtime/typstsharp.runtime.csproj -c Release -p:Runti
 
 ```pwsh
 # after a successful build
- dotnet run --project src/typstsharp.cli/typstsharp.cli.csproj
+ dotnet run --project src/typstsharp.cli/typstsharp.cli.csproj --framework net11.0
 ```
+
+Use `--framework net8.0` or `--framework net10.0` to run the CLI on either of those installed runtimes.
 
 Because the Rust binary is registered as a runtime asset, `typst_core.dll`, `libtypst_core.so`, or `libtypst_core.dylib` will appear beside the CLI executable automatically.
 
