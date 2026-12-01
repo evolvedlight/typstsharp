@@ -712,6 +712,7 @@ public class TypstCompiler : IDisposable
     /// </summary>
     /// <param name="format">The output format (e.g., "pdf"). This parameter is currently not used by the underlying engine but is kept for future compatibility.</param>
     /// <param name="ppi">The pixels per inch for the output. This parameter is currently not used by the underlying engine but is kept for future compatibility.</param>
+    /// <param name="pdfStandards">Optional PDF standard(s) to target (for example <c>"v-1.7"</c> or <c>"a-2b"</c>).</param>
     /// <returns>A tuple containing a list of byte arrays for each page and a list of warnings.</returns>
     public (List<byte[]> pages, List<TypstWarning> warnings) CompileToPages(string format = "pdf", float ppi = 144.0f, IEnumerable<string>? pdfStandards = null)
     {
@@ -968,7 +969,7 @@ public sealed record CompileOutcome(
 
 /// <summary>
 /// Represents the result of compiling a document to PDF format.
-/// Supports implicit conversion to <see cref="byte[]"/>, <see cref="ReadOnlySpan{T}"/>, and <see cref="ReadOnlyMemory{T}"/>.
+/// Supports implicit conversion to <c>byte[]</c>, <see cref="ReadOnlySpan{T}"/>, and <see cref="ReadOnlyMemory{T}"/>.
 /// </summary>
 public sealed record PdfResult(byte[] Bytes, IReadOnlyList<string> Warnings)
 {
@@ -1138,7 +1139,7 @@ public sealed record SvgResult(IReadOnlyList<string> Pages, IReadOnlyList<string
 
 /// <summary>
 /// Represents the result of compiling a document to PNG format (one PNG image byte array per page).
-/// Supports implicit conversion to <see cref="byte[]"/> (returning the primary page PNG bytes).
+/// Supports implicit conversion to <c>byte[]</c> (returning the primary page PNG bytes).
 /// </summary>
 public sealed record PngResult(IReadOnlyList<byte[]> Pages, IReadOnlyList<string> Warnings) : IReadOnlyList<byte[]>
 {
@@ -1156,7 +1157,7 @@ public sealed record PngResult(IReadOnlyList<byte[]> Pages, IReadOnlyList<string
     System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => new PageEnumerator<byte[]>(Pages);
 
     /// <summary>
-    /// Implicitly converts the <see cref="PngResult"/> to <see cref="byte[]"/> of the primary PNG page.
+    /// Implicitly converts the <see cref="PngResult"/> to <c>byte[]</c> of the primary PNG page.
     /// </summary>
     public static implicit operator byte[](PngResult result) => result.Pages.Count > 0 ? result.Pages[0] : [];
 

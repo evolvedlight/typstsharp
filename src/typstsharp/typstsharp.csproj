@@ -11,6 +11,9 @@
     <PackageId>typstsharp</PackageId>
     <Description>A .NET wrapper for the Typst typesetting system.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <DebugType>embedded</DebugType>
 
     <NuspecFile>typstsharp.nuspec</NuspecFile>
     <NuspecBasePath>$(MSBuildThisFileDirectory)</NuspecBasePath>
@@ -48,10 +51,15 @@
     <Copy SourceFiles="@(HostNativeFile->'%(DestinationPath)')" DestinationFiles="@(HostNativeFile->'$(OutDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" Condition="@(HostNativeFile) != ''" />
   </Target>
 
-  <Target Name="SetTypstSharpNuspecProperties" BeforeTargets="_GetOutputItemsFromPack;GenerateNuspec">
+  <Target Name="SetTypstSharpNuspecProperties"
+          BeforeTargets="_GetOutputItemsFromPack;GenerateNuspec"
+          DependsOnTargets="_InitializeNuspecRepositoryInformationProperties">
     <PropertyGroup>
       <_NuspecTags>$([System.String]::Copy('$(PackageTags)').Replace(';', ' '))</_NuspecTags>
-      <NuspecProperties>id=$(PackageId);version=$(PackageVersion);configuration=$(Configuration);authors=$(Authors);description=$(Description);tags=$(_NuspecTags);repositoryUrl=$(RepositoryUrl);license=$(PackageLicenseExpression)</NuspecProperties>
+      <_RepositoryCommit>$(RepositoryCommit)</_RepositoryCommit>
+      <_RepositoryCommit Condition="'$(_RepositoryCommit)' == ''">$(SourceRevisionId)</_RepositoryCommit>
+      <_RepositoryCommit Condition="'$(_RepositoryCommit)' == ''">$(GITHUB_SHA)</_RepositoryCommit>
+      <NuspecProperties>id=$(PackageId);version=$(PackageVersion);configuration=$(Configuration);authors=$(Authors);description=$(Description);tags=$(_NuspecTags);projectUrl=$(PackageProjectUrl);repositoryUrl=$(RepositoryUrl);repositoryCommit=$(_RepositoryCommit);license=$(PackageLicenseExpression)</NuspecProperties>
     </PropertyGroup>
   </Target>
 
