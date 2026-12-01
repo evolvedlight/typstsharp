@@ -27,7 +27,7 @@ internal sealed unsafe class NativeBufferMemoryManager : MemoryManager<byte>
 
     public override Span<byte> GetSpan()
     {
-        ObjectDisposedException.ThrowIf(_owner.IsDisposed, _owner);
+        Guard.NotDisposed(_owner.IsDisposed, _owner);
         return new Span<byte>(_pointer, _length);
     }
 
@@ -38,7 +38,7 @@ internal sealed unsafe class NativeBufferMemoryManager : MemoryManager<byte>
     /// </summary>
     public override MemoryHandle Pin(int elementIndex = 0)
     {
-        ObjectDisposedException.ThrowIf(_owner.IsDisposed, _owner);
+        Guard.NotDisposed(_owner.IsDisposed, _owner);
 
         if ((uint)elementIndex > (uint)_length)
         {

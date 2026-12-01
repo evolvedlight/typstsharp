@@ -20,6 +20,7 @@
 - The native library is now built with size optimisation (`opt-level = "z"`), thin LTO (`lto = "thin"`), a single codegen unit, symbol stripping (`strip = "symbols"`), and single-target crate compilation (`--crate-type cdylib`), so that LTO runs across the dependency graph and unreferenced symbols and DWARF debug sections are stripped.
 
 ### Added
+- Added a `netstandard2.1` target for the NuGet library. A compatible native Typst runtime is still required.
 - Added `TypstCompilerPool` for high-concurrency and ASP.NET Core workloads. It lazily pools up to `Environment.ProcessorCount` (or a configured `maxConcurrency`) `TypstCompiler` instances, bounds concurrent native compilations, applies per-request `sys.inputs` or updated source strings atomically, and returns the compiler to the pool before the caller streams the resulting zero-copy `TypstDocument`.
 - Added concurrent-access detection on `TypstCompiler`: using a single `TypstCompiler` instance from two threads simultaneously now throws `InvalidOperationException` with guidance to use `TypstCompilerPool`, rather than racing on the underlying native `SystemWorld`.
 - Added `compiler.SetSource(string source)` (and `pool.CompileSourceToDocument` / `CompileSourceToDocumentAsync`) to update an in-memory compiler's main document source in place, preserving its `FileId` and using Typst's incremental `Source::replace` diffing across compilations.

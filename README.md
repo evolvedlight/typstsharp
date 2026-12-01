@@ -1,6 +1,6 @@
 # typstsharp
 
-A .NET wrapper around the Typst 0.15 rendering stack that supports .NET 8, .NET 10, and .NET 11. The managed layer in `src/typstsharp` calls into the Rust `typst_core` crate via P/Invoke and exposes convenient helpers for C# consumers plus a simple CLI.
+A .NET wrapper around the Typst 0.15 rendering stack that targets .NET Standard 2.1, .NET 8, .NET 10, and .NET 11. The managed layer in `src/typstsharp` calls into the Rust `typst_core` crate via P/Invoke and exposes convenient helpers for C# consumers plus a simple CLI.
 
 For the latest changes, see our [Release Notes](RELEASENOTES.md).
 

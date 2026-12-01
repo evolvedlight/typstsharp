@@ -101,6 +101,10 @@ jobs:
         shell: bash
         run: dotnet test --solution typstsharp.slnx
 
+      - name: Run tests against the .NET Standard 2.1 assembly
+        shell: bash
+        run: dotnet test --project src/typstsharp.tests/typstsharp.tests.csproj --framework net10.0 -p:TestNetStandardLibrary=true
+
   pack-runtime:
     name: Pack typstsharp.runtime.${{ matrix.rid }}
     runs-on: ${{ matrix.os }}
