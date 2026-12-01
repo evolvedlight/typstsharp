@@ -24,6 +24,9 @@ typst-svg = "0.15.1"
 typst-render = "0.15.1"
 typst-layout = "0.15.1"
 
+[target.'cfg(all(target_os = "linux", target_env = "gnu"))'.dependencies]
+libc = "0.2"
+
 [build-dependencies]
 csbindgen = "1.9.7"
 

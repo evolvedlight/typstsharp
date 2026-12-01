@@ -340,6 +340,12 @@ public class TypstCompiler : IDisposable
     /// such a compilation to release that memory at once.
     /// </para>
     /// <para>
+    /// On Linux with glibc, the freed memory is also returned to the operating system. glibc would
+    /// otherwise keep it, and the process would stay as large as the compilation that filled the
+    /// cache. That trims the native heap of the whole process, not only what typstsharp allocated.
+    /// Neither lowers the peak of a single compilation, which grows with the size of the document.
+    /// </para>
+    /// <para>
     /// The next compilation does the work it did the first time, for every compiler in the process,
     /// so calling this after every compilation gives up most of the benefit of reusing a compiler.
     /// The sources and fonts a compiler has loaded are kept.
@@ -362,6 +368,10 @@ public class TypstCompiler : IDisposable
     /// </param>
     /// <exception cref="ArgumentOutOfRangeException">Thrown if <paramref name="maxAge"/> is negative.</exception>
     /// <exception cref="InvalidOperationException">Thrown if the native eviction failed.</exception>
+    /// <remarks>
+    /// Only <c>0</c> also returns the freed memory to the operating system on Linux with glibc, as
+    /// <see cref="EvictCache()"/> does. Any other value leaves it with the allocator.
+    /// </remarks>
     public static void EvictCache(int maxAge)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(maxAge);
